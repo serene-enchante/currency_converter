@@ -110,6 +110,13 @@ select {
     text-align: center;
 }
 
+.colour-key {
+    margin: -8px 0 16px;
+    color: #555555;
+    font-size: 0.9rem;
+    text-align: center;
+}
+
 .history-section {
     margin-top: 40px;
     padding-top: 24px;

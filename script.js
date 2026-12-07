@@ -16,6 +16,7 @@ const importButton = document.getElementById("import-button");
 const exportButton = document.getElementById("export-button");
 const clearCacheButton = document.getElementById("clear-cache-button");
 
+// Cache fetched rates so typing does not request the same data repeatedly.
 const ratesByBase = new Map();
 let historyEntries = [];
 let activeSide = "from";
@@ -203,10 +204,12 @@ async function convertAmount(side, requestNumber) {
 
     try {
         const rateInfo = await getExchangeRate(baseCurrency, quoteCurrency);
+        // Ignore a response if the user has changed the input while it was loading.
         if (requestNumber !== conversionRequest) {
             return;
         }
 
+        // The API rate is from the left currency to the right; reverse input divides by it.
         const convertedAmount = side === "from"
             ? amount * rateInfo.rate
             : amount / rateInfo.rate;
