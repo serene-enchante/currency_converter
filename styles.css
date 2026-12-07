@@ -1,13 +1,37 @@
+:root {
+    --color-control-border: #777777;
+    --color-error: #a12622;
+    --color-focus: #155eef;
+    --color-higher-value: #b6efc0;
+    --color-imported-history: #e3f2fd;
+    --color-local-history: #e8f5e9;
+    --color-lower-value: #a8d7f7;
+    --color-muted-text: #555555;
+    --color-surface: #ffffff;
+    --color-text: #202124;
+    --font-size-small: 0.9rem;
+    --radius-control: 8px;
+}
+
 * {
     box-sizing: border-box;
 }
 
 body {
     margin: 0;
-    background: #ffffff;
-    color: #202124;
+    background: var(--color-surface);
+    color: var(--color-text);
     font-family: Arial, sans-serif;
     line-height: 1.5;
+}
+
+.app-header p,
+.rate-status,
+.colour-key,
+.history-origin-key,
+.history-detail,
+.app-footer {
+    color: var(--color-muted-text);
 }
 
 button,
@@ -32,7 +56,6 @@ select {
 
 .app-header p {
     margin: 10px 0 24px;
-    color: #555555;
 }
 
 .status,
@@ -44,7 +67,7 @@ select {
 
 .status--error,
 .history-status--error {
-    color: #a12622;
+    color: var(--color-error);
 }
 
 .converter {
@@ -65,33 +88,34 @@ select {
 }
 
 .currency-card.is-higher-value {
-    background: #b6efc0;
+    background: var(--color-higher-value);
 }
 
 .currency-card.is-lower-value {
-    background: #a8d7f7;
+    background: var(--color-lower-value);
 }
 
 .currency-card label {
     font-weight: 700;
 }
 
-.currency-card select {
+.currency-card select,
+.currency-card input {
     width: 100%;
+    border: 1px solid var(--color-control-border);
+    background: var(--color-surface);
+}
+
+.currency-card select {
     min-height: 44px;
     padding: 8px 10px;
-    border: 1px solid #777777;
-    border-radius: 8px;
-    background: #ffffff;
+    border-radius: var(--radius-control);
 }
 
 .currency-card input {
-    width: 100%;
     min-height: 86px;
     padding: 10px;
-    border: 1px solid #777777;
     border-radius: 14px;
-    background: #ffffff;
     font-size: clamp(1.7rem, 5vw, 3rem);
 }
 
@@ -100,27 +124,25 @@ select {
     height: 48px;
     border: 1px solid #444444;
     border-radius: 50%;
-    background: #ffffff;
+    background: var(--color-surface);
     font-size: 1.5rem;
     cursor: pointer;
 }
 
 .rate-status {
-    color: #555555;
     text-align: center;
 }
 
 .colour-key {
     margin: -8px 0 16px;
-    color: #555555;
-    font-size: 0.9rem;
+    font-size: var(--font-size-small);
     text-align: center;
 }
 
 .history-section {
     margin-top: 40px;
     padding-top: 24px;
-    border-top: 1px solid #777777;
+    border-top: 1px solid var(--color-control-border);
 }
 
 .history-header {
@@ -142,12 +164,11 @@ select {
     gap: 8px;
 }
 
-.history-controls button,
-.history-item button {
+.history-controls button {
     padding: 7px 12px;
     border: 1px solid #333333;
-    border-radius: 8px;
-    background: #ffffff;
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
     color: inherit;
     cursor: pointer;
 }
@@ -157,8 +178,7 @@ select {
     opacity: 0.5;
 }
 
-.history-controls button:hover:not(:disabled),
-.history-item button:hover {
+.history-controls button:hover:not(:disabled) {
     background: #eeeeee;
 }
 
@@ -181,17 +201,16 @@ select {
 }
 
 .history-item.is-local {
-    background-color: #e8f5e9;
+    background-color: var(--color-local-history);
 }
 
 .history-item.is-imported {
-    background-color: #e3f2fd;
+    background-color: var(--color-imported-history);
 }
 
 .history-origin-key {
     margin: 8px 0;
-    color: #555555;
-    font-size: 0.9rem;
+    font-size: var(--font-size-small);
 }
 
 .history-item p {
@@ -199,14 +218,12 @@ select {
 }
 
 .history-detail {
-    color: #555555;
-    font-size: 0.9rem;
+    font-size: var(--font-size-small);
 }
 
 .app-footer {
     margin-top: 32px;
-    color: #555555;
-    font-size: 0.9rem;
+    font-size: var(--font-size-small);
     text-align: right;
 }
 
@@ -217,9 +234,8 @@ a {
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
-.file-label:focus-within,
 a:focus-visible {
-    outline: 3px solid #155eef;
+    outline: 3px solid var(--color-focus);
     outline-offset: 2px;
 }
 
