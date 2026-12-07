@@ -57,9 +57,9 @@
                 <h2 id="history-heading">History</h2>
                 <div class="history-controls">
                     <button id="export-button" type="button" disabled>Export JSON</button>
-                    <label class="file-label" for="history-file">Choose JSON file</label>
-                    <input id="history-file" type="file" accept=".json,application/json">
-                    <button id="import-button" type="button" disabled>Import history</button>
+                    <button id="replace-history-button" type="button">Swap history</button>
+                    <button id="append-history-button" type="button">Append history</button>
+                    <input id="history-file" type="file" accept=".json,application/json" hidden>
                     <button id="clear-cache-button" type="button"
                         title="Clear saved conversion history and this page's in-memory rate cache.">
                         Clear cache
@@ -67,6 +67,9 @@
                 </div>
             </div>
             <p id="history-status" class="history-status" role="status" aria-live="polite"></p>
+            <p class="history-origin-key">
+                Green fill: saved on this browser. Blue fill: imported from a JSON file.
+            </p>
             <ol id="history-list" class="history-list"></ol>
         </section>
 

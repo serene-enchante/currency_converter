@@ -12,7 +12,8 @@ const rateStatus = document.getElementById("rate-status");
 const historyStatus = document.getElementById("history-status");
 const historyList = document.getElementById("history-list");
 const historyFile = document.getElementById("history-file");
-const importButton = document.getElementById("import-button");
+const replaceHistoryButton = document.getElementById("replace-history-button");
+const appendHistoryButton = document.getElementById("append-history-button");
 const exportButton = document.getElementById("export-button");
 const clearCacheButton = document.getElementById("clear-cache-button");
 
@@ -20,6 +21,7 @@ const clearCacheButton = document.getElementById("clear-cache-button");
 const ratesByBase = new Map();
 let historyEntries = [];
 let activeSide = "from";
+let pendingHistoryMode = "";
 let conversionTimer;
 let conversionRequest = 0;
 
@@ -33,12 +35,25 @@ function isValidHistoryEntry(entry) {
     return entry !== null
         && typeof entry === "object"
         && Number.isFinite(entry.amountFrom)
+        && entry.amountFrom >= 0
         && Number.isFinite(entry.amountTo)
+        && entry.amountTo >= 0
         && Number.isFinite(entry.rate)
+        && entry.rate > 0
         && /^[A-Z]{3}$/.test(entry.currencyFrom)
         && /^[A-Z]{3}$/.test(entry.currencyTo)
         && typeof entry.rateDate === "string"
-        && typeof entry.createdAt === "string";
+        && typeof entry.createdAt === "string"
+        && !Number.isNaN(Date.parse(entry.createdAt))
+        && (entry.origin === undefined
+            || entry.origin === "local"
+            || entry.origin === "imported");
+}
+
+function sortHistoryByConversionDate(entries) {
+    return [...entries].sort((first, second) =>
+        Date.parse(first.createdAt) - Date.parse(second.createdAt)
+    );
 }
 
 function loadHistory() {
@@ -53,7 +68,11 @@ function loadHistory() {
             throw new Error("Saved history has an unexpected format.");
         }
 
-        return parsedHistory;
+        const entriesWithOrigin = parsedHistory.map((entry) => ({
+            ...entry,
+            origin: entry.origin || "local"
+        }));
+        return sortHistoryByConversionDate(entriesWithOrigin);
     } catch (error) {
         showStatus(historyStatus, `Could not load saved history: ${error.message}`, true);
         return [];
@@ -65,9 +84,11 @@ function saveHistory() {
         localStorage.setItem(HISTORY_KEY, JSON.stringify(historyEntries));
         showStatus(historyStatus, "History saved in this browser.");
         renderHistory();
+        return true;
     } catch (error) {
         showStatus(historyStatus, `Could not save history: ${error.message}`, true);
         renderHistory();
+        return false;
     }
 }
 
@@ -171,7 +192,10 @@ async function getExchangeRate(baseCurrency, quoteCurrency) {
 }
 
 function addHistoryEntry(entry) {
-    historyEntries.push(entry);
+    historyEntries = sortHistoryByConversionDate([
+        ...historyEntries,
+        { ...entry, origin: "local" }
+    ]);
     saveHistory();
 }
 
@@ -274,7 +298,9 @@ function renderHistory() {
 
     [...historyEntries].reverse().forEach((entry) => {
         const item = document.createElement("li");
-        item.className = "history-item";
+        item.className = entry.origin === "imported"
+            ? "history-item is-imported"
+            : "history-item is-local";
 
         const details = document.createElement("div");
         const conversion = document.createElement("p");
@@ -366,10 +392,15 @@ function exportHistory() {
     showStatus(historyStatus, "History exported as JSON.");
 }
 
-async function importHistory() {
+function openHistoryFile(mode) {
+    pendingHistoryMode = mode;
+    historyFile.value = "";
+    historyFile.click();
+}
+
+async function importHistory(mode) {
     const selectedFile = historyFile.files[0];
     if (!selectedFile) {
-        showStatus(historyStatus, "Choose a JSON file to import.", true);
         return;
     }
 
@@ -379,13 +410,31 @@ async function importHistory() {
             throw new Error("The file must contain an array of valid conversion records.");
         }
 
-        historyEntries = importedData;
-        saveHistory();
-        showStatus(historyStatus, `Imported ${historyEntries.length} history items.`);
-        historyFile.value = "";
-        importButton.disabled = true;
+        const foreignEntries = importedData.map((entry) => ({
+            ...entry,
+            origin: "imported"
+        }));
+
+        if (mode === "replace") {
+            historyEntries = sortHistoryByConversionDate(foreignEntries);
+        } else {
+            historyEntries = sortHistoryByConversionDate([
+                ...historyEntries,
+                ...foreignEntries
+            ]);
+        }
+
+        if (saveHistory()) {
+            const action = mode === "replace" ? "Replaced history with" : "Appended";
+            showStatus(
+                historyStatus,
+                `${action} ${foreignEntries.length} imported conversions.`
+            );
+        }
     } catch (error) {
         showStatus(historyStatus, `Could not import history: ${error.message}`, true);
+    } finally {
+        historyFile.value = "";
     }
 }
 
@@ -411,9 +460,14 @@ fromCurrency.addEventListener("change", () => scheduleConversion(activeSide));
 toCurrency.addEventListener("change", () => scheduleConversion(activeSide));
 document.getElementById("swap-button").addEventListener("click", swapCurrencies);
 exportButton.addEventListener("click", exportHistory);
-importButton.addEventListener("click", importHistory);
+replaceHistoryButton.addEventListener("click", () => openHistoryFile("replace"));
+appendHistoryButton.addEventListener("click", () => openHistoryFile("append"));
 historyFile.addEventListener("change", () => {
-    importButton.disabled = historyFile.files.length === 0;
+    const mode = pendingHistoryMode;
+    pendingHistoryMode = "";
+    if (historyFile.files.length > 0 && mode) {
+        importHistory(mode);
+    }
 });
 clearCacheButton.addEventListener("click", clearCache);
 
