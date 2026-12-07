@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Currency Converter</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <main class="app">
+        <header class="app-header">
+            <h1>Currency Converter</h1>
+            <p>Convert between currencies using daily reference rates.</p>
+        </header>
+
+        <p id="app-status" class="status" role="status" aria-live="polite">
+            Loading available currencies...
+        </p>
+
+        <section class="converter" aria-label="Currency conversion">
+            <div class="currency-card" id="from-card">
+                <label for="from-currency">From currency</label>
+                <select id="from-currency" disabled>
+                    <option value="">Loading currencies...</option>
+                </select>
+                <label for="from-amount">Amount</label>
+                <input id="from-amount" type="number" min="0" step="any"
+                    inputmode="decimal" placeholder="Enter amount" disabled>
+            </div>
+
+            <button id="swap-button" class="swap-button" type="button"
+                aria-label="Swap currencies" title="Swap currencies" disabled>
+                ⇄
+            </button>
+
+            <div class="currency-card" id="to-card">
+                <label for="to-currency">To currency</label>
+                <select id="to-currency" disabled>
+                    <option value="">Loading currencies...</option>
+                </select>
+                <label for="to-amount">Amount</label>
+                <input id="to-amount" type="number" min="0" step="any"
+                    inputmode="decimal" placeholder="Converted amount" disabled>
+            </div>
+        </section>
+
+        <p id="rate-status" class="rate-status" aria-live="polite">
+            Rates are provided by Frankfurter. Blue marks the higher-value currency; green marks the lower-value currency.
+        </p>
+
+        <section class="history-section" aria-labelledby="history-heading">
+            <div class="history-header">
+                <h2 id="history-heading">History</h2>
+                <div class="history-controls">
+                    <button id="export-button" type="button" disabled>Export JSON</button>
+                    <label class="file-label" for="history-file">Choose JSON file</label>
+                    <input id="history-file" type="file" accept=".json,application/json">
+                    <button id="import-button" type="button" disabled>Import history</button>
+                    <button id="clear-cache-button" type="button"
+                        title="Clear saved conversion history and this page's in-memory rate cache.">
+                        Clear cache
+                    </button>
+                </div>
+            </div>
+            <p id="history-status" class="history-status" role="status" aria-live="polite"></p>
+            <ol id="history-list" class="history-list"></ol>
+        </section>
+
+        <footer class="app-footer">
+            <span>Reference rates from</span>
+            <a href="https://frankfurter.dev/" target="_blank" rel="noreferrer">Frankfurter</a>
+        </footer>
+    </main>
+</body>
+</html>
