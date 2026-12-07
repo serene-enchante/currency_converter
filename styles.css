@@ -65,11 +65,11 @@ select {
 }
 
 .currency-card.is-higher-value {
-    background: #a8d7f7;
+    background: #b6efc0;
 }
 
 .currency-card.is-lower-value {
-    background: #b6efc0;
+    background: #a8d7f7;
 }
 
 .currency-card label {
